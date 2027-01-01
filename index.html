@@ -859,9 +859,12 @@
     let highFreqGain = null;
     let currentVol = 0;
 
+// f = frekuensi (Hz), b = bilangan beat (1 = quarter note, 2 = half note / long note)
     const twinkleNotes = [
-      261.63, 261.63, 392.00, 392.00, 440.00, 440.00, 392.00,
-      349.23, 349.23, 329.63, 329.63, 293.66, 293.66, 261.63
+      { f: 261.63, b: 1 }, { f: 261.63, b: 1 }, { f: 392.00, b: 1 }, { f: 392.00, b: 1 },
+      { f: 440.00, b: 1 }, { f: 440.00, b: 1 }, { f: 392.00, b: 2 }, // "star" (long note)
+      { f: 349.23, b: 1 }, { f: 349.23, b: 1 }, { f: 329.63, b: 1 }, { f: 329.63, b: 1 },
+      { f: 293.66, b: 1 }, { f: 293.66, b: 1 }, { f: 261.63, b: 2 }  // "are" (long note)
     ];
 
     function openModal(id) {
@@ -988,12 +991,18 @@
         focusVal.style.color = '#ff7b00';
         let i = 0;
         currentVol = 0.05;
-        melodyTimer = setInterval(() => {
-          playTone(twinkleNotes[i % twinkleNotes.length], 0.35, Math.min(currentVol, 0.9), 'triangle');
+        const beatMs = 380; // tempo
+
+        function playNextNote() {
+          const n = twinkleNotes[i % twinkleNotes.length];
+          const noteDuration = (n.b * beatMs * 0.85) / 1000; // 85% bunyi, 15% rest/jeda
+          playTone(n.f, noteDuration, Math.min(currentVol, 0.9), 'triangle');
           volVal.textContent = Math.round(Math.min(currentVol, 1) * 100) + '%';
           currentVol = Math.min(currentVol + 0.07, 1.0);
           i++;
-        }, 420);
+          melodyTimer = setTimeout(playNextNote, n.b * beatMs);
+        }
+        playNextNote();
       } else if (phase === 3) {
         banner.className = 'status-banner phase3';
         heading.textContent = 'FASA 3: TTS + Frekuensi Tinggi (Critical)';
