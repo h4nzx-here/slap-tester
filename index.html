@@ -560,7 +560,7 @@
       width: 100%;
     }
 
-    /* Floating SLAP_AI Chat Bubble */
+    /* Floating SLAP AI Chat Bubble */
     .chat-fab {
       position: fixed;
       bottom: 20px;
@@ -957,22 +957,22 @@
     &copy; 2027 SLAPPERS (SBPI Rawang). All rights reserved. MIYIO Prototype Tester.
   </footer>
 
-  <!-- Floating SLAP_AI Chat Bubble -->
-  <button class="chat-fab" onclick="toggleChat()" title="Buka SLAP_AI">
+  <!-- Floating SLAP AI Chat Bubble -->
+  <button class="chat-fab" onclick="toggleChat()" title="Buka SLAP AI">
     <span>🤖</span>
-    SLAP_AI
+    SLAP AI
   </button>
 
   <div class="chat-popup" id="chatPopup">
     <div class="chat-header">
-      <div class="chat-header-title">🤖 SLAP_AI Co-Pilot</div>
+      <div class="chat-header-title">🤖 SLAP AI Co-Pilot</div>
       <button class="chat-close" onclick="toggleChat()">✕</button>
     </div>
     <div class="chat-messages" id="chatMessages">
-      <div class="msg ai">Hai! Aku <strong>SLAP_AI</strong>. Tengah mengantuk ke? Tanya je apa-apa pasal kereta, R&amp;R terdekat, atau borak dengan aku supaya tak tertidur!</div>
+      <div class="msg ai">Hai! Aku <strong>SLAP AI</strong>. Tengah mengantuk ke? Tanya je apa-apa pasal kereta, R&amp;R terdekat, atau borak dengan aku supaya tak tertidur!</div>
     </div>
     <div class="chat-input-bar">
-      <input type="text" id="chatInput" placeholder="Taip mesej kat SLAP_AI..." onkeypress="if(event.key==='Enter') sendChat()" />
+      <input type="text" id="chatInput" placeholder="Taip mesej kat SLAP AI..." onkeypress="if(event.key==='Enter') sendChat()" />
       <button onclick="sendChat()">Hantar</button>
     </div>
   </div>
@@ -1249,7 +1249,7 @@
         } else if (lower.includes('reward') || lower.includes('point') || lower.includes('mata')) {
           aiMsg.textContent = 'Mantap! Kau ada 420 pts sekarang (Tier Gold). Lagi 80 pts je nak naik Platinum & tebus baucar kopi!';
         } else {
-          aiMsg.textContent = 'Faham! (Mod simulasi SLAP_AI) — Kekal fokus di jalan raya ye. Ada apa-apa lagi aku boleh tolong?';
+          aiMsg.textContent = '(Ini hanya placeholder untuk SLAP AI. AI tidak boleh menjawab setakat ini) Kekal fokus di jalan raya ye. Ada apa-apa lagi aku boleh tolong?';
         }
         box.appendChild(aiMsg);
         box.scrollTop = box.scrollHeight;
