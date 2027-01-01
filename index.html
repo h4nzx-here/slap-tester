@@ -764,17 +764,34 @@
     </div>
   </div>
 
+  <!-- 5. S.L.A.P Quick Info Modal (klik logo) -->
+<div class="modal-overlay" id="slapInfoModal" onclick="if(event.target===this) closeModal('slapInfoModal')">
+  <div class="modal-box about">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2>🚗 Apa Itu S.L.A.P?</h2>
+      <button class="chat-close" onclick="closeModal('slapInfoModal')">✕</button>
+    </div>
+    <p style="color:#fff; font-weight:700; font-size:1.02rem;">
+      3 saat terlelap boleh meragut nyawa. S.L.A.P takkan biar itu berlaku.
+    </p>
+    <p>
+      <strong>S.L.A.P</strong> ialah <em>AI Co-Pilot</em> anti-microsleep. Ia mengesan mata kuyu secara automatik, <strong>menapis <em>false alarm</em> waktu jem</strong> (&lt; 15 km/j), dan mengejutkan pemandu melalui <strong>amaran 3 fasa</strong> + suara AI santai yang terus buat otak kembali segar.
+    </p>
+    <button class="btn-cyan" onclick="closeModal('slapInfoModal')">Tutup</button>
+  </div>
+</div>
+
   <!-- Top Bar -->
 <header class="topbar">
-    <div class="brand">
-      <h1 onclick="openModal('slapInfoModal')" style="cursor:pointer;" title="Apa itu S.L.A.P?">S.L.A.<span>P</span></h1>
-      <span class="badge">AI Co-Pilot Dashboard • by SLAPPERS</span>
-    </div>
-    <div class="top-status">
-      <div><span class="dot"></span>System Online</div>
-      <button class="btn-about" onclick="openModal('aboutModal')">ℹ️ About Us</button>
-    </div>
-  </header>
+  <div class="brand">
+    <h1 onclick="openModal('slapInfoModal')" style="cursor:pointer;" title="Apa itu S.L.A.P?">S.L.A.<span>P</span></h1>
+    <span class="badge">AI Co-Pilot Dashboard • by SLAPPERS</span>
+  </div>
+  <div class="top-status">
+    <div><span class="dot"></span>System Online</div>
+    <button class="btn-about" onclick="openModal('aboutModal')">ℹ️ About Us</button>
+  </div>
+</header>
 
   <!-- Row 1: Phase Testing + GPS -->
   <section class="dashboard">
