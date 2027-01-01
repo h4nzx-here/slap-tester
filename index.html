@@ -659,6 +659,11 @@
       .chat-popup { inset: 0; width: 100vw; height: 100dvh; border-radius: 0; border: none; }
     }
   </style>
+  
+  <!-- Leaflet.js untuk Live GPS Map -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  
 </head>
 <body class="no-scroll">
   <!-- 1. Disclaimer / Warning Modal -->
@@ -679,6 +684,34 @@
       <button class="btn-primary" onclick="closeModal('disclaimerModal')">Saya Faham &amp; Teruskan →</button>
     </div>
   </div>
+
+  <!-- Live GPS Map Widget -->
+<div style="background:#0d1b2a; border:1px solid #1b263b; border-radius:14px; padding:16px; margin:20px 0;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+    <div>
+      <h3 style="margin:0; color:#fff; font-size:1.05rem;">🛰️ Live GPS &amp; Kelajuan Semasa</h3>
+      <small id="gpsStatus" style="color:#94a3b8;">Tekan butang untuk aktifkan penjejakan lokasi…</small>
+    </div>
+    <button class="btn-cyan" onclick="startLiveGPS()" id="gpsBtn" style="padding:8px 14px; font-size:0.85rem;">
+      Aktifkan Live GPS
+    </button>
+  </div>
+
+  <!-- Info Kelajuan & Penapis False Alarm -->
+  <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:12px;">
+    <div style="flex:1; min-width:120px; background:#09131f; border:1px solid #1e293b; border-radius:10px; padding:10px;">
+      <div style="font-size:0.75rem; color:#94a3b8;">Kelajuan</div>
+      <div id="gpsSpeed" style="font-size:1.3rem; font-weight:700; color:#00e5ff;">0 km/j</div>
+    </div>
+    <div style="flex:1; min-width:160px; background:#09131f; border:1px solid #1e293b; border-radius:10px; padding:10px;">
+      <div style="font-size:0.75rem; color:#94a3b8;">Penapis False Alarm (&lt;15 km/j)</div>
+      <div id="gpsFilterStatus" style="font-size:0.95rem; font-weight:700; color:#fbbf24;">Menunggu GPS…</div>
+    </div>
+  </div>
+
+  <!-- Peta Interaktif -->
+  <div id="slapMap" style="height:280px; width:100%; border-radius:10px; overflow:hidden; border:1px solid #1e293b; z-index:1;"></div>
+</div>
 
   <!-- 2. About Us Modal -->
   <div class="modal-overlay" id="aboutModal" onclick="if(event.target===this) closeModal('aboutModal')">
@@ -1228,5 +1261,91 @@
       }, 500);
     }
   </script>
+  <script>
+  let slapMap, slapMarker, slapWatchId;
+
+  // Inisialisasi peta (default: KL/Selangor sebelum GPS aktif)
+  document.addEventListener("DOMContentLoaded", () => {
+    slapMap = L.map("slapMap").setView([3.1390, 101.6869], 11);
+
+    // Tema Dark Mode (percuma, tak perlu API key)
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+      attribution: "&copy; OpenStreetMap &copy; CARTO",
+      maxZoom: 19
+    }).addTo(slapMap);
+  });
+
+  function startLiveGPS() {
+    const statusEl = document.getElementById("gpsStatus");
+    const speedEl = document.getElementById("gpsSpeed");
+    const filterEl = document.getElementById("gpsFilterStatus");
+    const btnEl = document.getElementById("gpsBtn");
+
+    if (!navigator.geolocation) {
+      statusEl.textContent = "Browser ini tidak menyokong GPS / Geolocation.";
+      statusEl.style.color = "#f87171";
+      return;
+    }
+
+    // Jika sudah aktif, hentikan
+    if (slapWatchId) {
+      navigator.geolocation.clearWatch(slapWatchId);
+      slapWatchId = null;
+      btnEl.textContent = "Aktifkan Live GPS";
+      statusEl.textContent = "Penjejakan GPS dihentikan.";
+      statusEl.style.color = "#94a3b8";
+      return;
+    }
+
+    statusEl.textContent = "Mencari isyarat GPS… (Sila tekan 'Allow' jika diminta)";
+    statusEl.style.color = "#00e5ff";
+    btnEl.textContent = "Hentikan GPS";
+
+    slapWatchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        // Tukar m/s ke km/j (jika null / guna laptop, jadikan 0)
+        const speedKmh = pos.coords.speed ? Math.round(pos.coords.speed * 3.6) : 0;
+
+        // Kemas kini UI
+        statusEl.textContent = `Aktif • ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+        statusEl.style.color = "#4ade80";
+        speedEl.textContent = `${speedKmh} km/j`;
+
+        if (speedKmh < 15) {
+          filterEl.textContent = "Mod Jem / Pegun (Amaran Ditapis)";
+          filterEl.style.color = "#fbbf24";
+        } else {
+          filterEl.textContent = "Pemanduan Aktif (S.L.A.P Sedia)";
+          filterEl.style.color = "#4ade80";
+        }
+
+        // Kemas kini marker & fokus peta
+        if (!slapMarker) {
+          slapMarker = L.circleMarker([lat, lng], {
+            radius: 9,
+            fillColor: "#00e5ff",
+            color: "#ffffff",
+            weight: 2,
+            opacity: 1,
+            fillOpacity: 0.9
+          }).addTo(slapMap).bindPopup("<b>Lokasi Anda (S.L.A.P)</b>").openPopup();
+          slapMap.setView([lat, lng], 15);
+        } else {
+          slapMarker.setLatLng([lat, lng]);
+          slapMap.panTo([lat, lng]);
+        }
+      },
+      (err) => {
+        statusEl.textContent = "Gagal akses GPS: Sila benarkan izin lokasi di browser.";
+        statusEl.style.color = "#f87171";
+        btnEl.textContent = "Aktifkan Live GPS";
+        slapWatchId = null;
+      },
+      { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
+    );
+  }
+</script>
 </body>
 </html>
