@@ -59,6 +59,11 @@
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand h1 { font-size: 1.45rem; letter-spacing: 2px; }
     .brand h1 span { color: var(--cyan); }
+    .brand h1:hover {
+  opacity: 0.8;
+  text-shadow: 0 0 12px rgba(0, 212, 255, 0.55);
+  transition: 0.2s ease;
+}
 
     .badge {
       background: rgba(0, 212, 255, 0.12);
@@ -760,9 +765,9 @@
   </div>
 
   <!-- Top Bar -->
-  <header class="topbar">
+<header class="topbar">
     <div class="brand">
-      <h1>S.L.A.<span>P</span></h1>
+      <h1 onclick="openModal('slapInfoModal')" style="cursor:pointer;" title="Apa itu S.L.A.P?">S.L.A.<span>P</span></h1>
       <span class="badge">AI Co-Pilot Dashboard • by SLAPPERS</span>
     </div>
     <div class="top-status">
