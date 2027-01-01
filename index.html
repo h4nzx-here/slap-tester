@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>S.L.A.P — Complete AI Co-Pilot Dashboard</title>
+
+  <!-- Leaflet.js untuk Live GPS Map (Percuma, Tanpa API Key) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
   <style>
     :root {
       --bg: #070b12;
@@ -59,11 +64,6 @@
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand h1 { font-size: 1.45rem; letter-spacing: 2px; }
     .brand h1 span { color: var(--cyan); }
-    .brand h1:hover {
-  opacity: 0.8;
-  text-shadow: 0 0 12px rgba(0, 212, 255, 0.55);
-  transition: 0.2s ease;
-}
 
     .badge {
       background: rgba(0, 212, 255, 0.12);
@@ -142,72 +142,12 @@
       font-size: 0.95rem;
       font-weight: 600;
       color: #fff;
-      gap: 8px;
-      flex-wrap: wrap;
     }
 
     .panel-header span {
       font-size: 0.74rem;
       color: var(--muted);
       font-weight: 500;
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* Little Question Mark Button */
-    .help-icon-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      padding: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(0, 212, 255, 0.14);
-      color: var(--cyan);
-      border: 1px solid rgba(0, 212, 255, 0.45);
-      font-size: 0.8rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .help-icon-btn:hover {
-      background: rgba(0, 212, 255, 0.28);
-    }
-
-    /* Baris Pilihan Bahasa TTS */
-    .tts-lang-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .tts-lang-bar select {
-      background: #0a101b;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.82rem;
-      outline: none;
-      cursor: pointer;
-    }
-
-    .tts-lang-bar select:focus {
-      border-color: var(--cyan);
     }
 
     /* Telemetry Row */
@@ -280,39 +220,53 @@
     .btn-outline { flex: 1; background: transparent; color: var(--text); border: 1px solid var(--border); }
     .btn-outline:hover { border-color: var(--cyan); }
 
-    /* GPS Corner */
-    .gps-box {
-      flex: 1;
-      min-height: 210px;
-      border-radius: 12px;
-      border: 1px dashed #33486e;
-      background-color: #090e18;
-      background-image:
-        linear-gradient(rgba(34, 48, 74, 0.35) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(34, 48, 74, 0.35) 1px, transparent 1px);
-      background-size: 28px 28px;
+    /* Live GPS Map Box */
+    .gps-widget {
       display: flex;
       flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .gps-top-bar {
+      display: flex;
+      justify-content: space-between;
       align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 20px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .gps-pill {
-      background: rgba(255, 171, 0, 0.15);
-      color: var(--amber);
-      border: 1px solid rgba(255, 171, 0, 0.45);
-      padding: 5px 14px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      margin-bottom: 10px;
+    .gps-stats {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 8px;
     }
 
-    .gps-box p { color: var(--muted); font-size: 0.84rem; max-width: 260px; }
+    .gps-stat-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    .gps-stat-label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; }
+    .gps-stat-val { font-size: 0.95rem; font-weight: 700; margin-top: 2px; color: var(--cyan); }
+
+    #slapMap {
+      flex: 1;
+      min-height: 210px;
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      z-index: 1;
+      background: #090e18;
+    }
+
+    /* Efek Dark Mode untuk peta OpenStreetMap */
+    #slapMap .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(90%) contrast(90%);
+    }
 
     /* Check Kereta */
     .car-grid {
@@ -442,7 +396,7 @@
 
     footer { text-align: center; color: var(--muted); font-size: 0.76rem; }
 
-    /* Center Modals */
+    /* Center Modals (Disclaimer, About Us & Tebus Hadiah) */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -659,11 +613,6 @@
       .chat-popup { inset: 0; width: 100vw; height: 100dvh; border-radius: 0; border: none; }
     }
   </style>
-  
-  <!-- Leaflet.js untuk Live GPS Map -->
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  
 </head>
 <body class="no-scroll">
   <!-- 1. Disclaimer / Warning Modal -->
@@ -684,34 +633,6 @@
       <button class="btn-primary" onclick="closeModal('disclaimerModal')">Saya Faham &amp; Teruskan →</button>
     </div>
   </div>
-
-  <!-- Live GPS Map Widget -->
-<div style="background:#0d1b2a; border:1px solid #1b263b; border-radius:14px; padding:16px; margin:20px 0;">
-  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-    <div>
-      <h3 style="margin:0; color:#fff; font-size:1.05rem;">🛰️ Live GPS &amp; Kelajuan Semasa</h3>
-      <small id="gpsStatus" style="color:#94a3b8;">Tekan butang untuk aktifkan penjejakan lokasi…</small>
-    </div>
-    <button class="btn-cyan" onclick="startLiveGPS()" id="gpsBtn" style="padding:8px 14px; font-size:0.85rem;">
-      Aktifkan Live GPS
-    </button>
-  </div>
-
-  <!-- Info Kelajuan & Penapis False Alarm -->
-  <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:12px;">
-    <div style="flex:1; min-width:120px; background:#09131f; border:1px solid #1e293b; border-radius:10px; padding:10px;">
-      <div style="font-size:0.75rem; color:#94a3b8;">Kelajuan</div>
-      <div id="gpsSpeed" style="font-size:1.3rem; font-weight:700; color:#00e5ff;">0 km/j</div>
-    </div>
-    <div style="flex:1; min-width:160px; background:#09131f; border:1px solid #1e293b; border-radius:10px; padding:10px;">
-      <div style="font-size:0.75rem; color:#94a3b8;">Penapis False Alarm (&lt;15 km/j)</div>
-      <div id="gpsFilterStatus" style="font-size:0.95rem; font-weight:700; color:#fbbf24;">Menunggu GPS…</div>
-    </div>
-  </div>
-
-  <!-- Peta Interaktif -->
-  <div id="slapMap" style="height:280px; width:100%; border-radius:10px; overflow:hidden; border:1px solid #1e293b; z-index:1;"></div>
-</div>
 
   <!-- 2. About Us Modal -->
   <div class="modal-overlay" id="aboutModal" onclick="if(event.target===this) closeModal('aboutModal')">
@@ -778,63 +699,24 @@
     </div>
   </div>
 
-  <!-- 4. TTS Info Modal (dari butang tanda soal ?) -->
-  <div class="modal-overlay" id="ttsInfoModal" onclick="if(event.target===this) closeModal('ttsInfoModal')">
-    <div class="modal-box about">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2>❓ Nota Suara Browser (TTS)</h2>
-        <button class="chat-close" onclick="closeModal('ttsInfoModal')">✕</button>
-      </div>
-      <p>
-        Sesetengah browser (contohnya Chrome di Windows/laptop) <strong>tidak mempunyai pek suara <em>narrator</em> Bahasa Melayu (<code>ms-MY</code>) secara automatik</strong>.
-      </p>
-      <ul>
-        <li>1️⃣ Jika anda pilih <strong>Bahasa Melayu</strong> tetapi peranti tiada suara BM, sistem akan cuba gunakan suara <strong>Bahasa Indonesia (<code>id-ID</code>)</strong> sebagai ganti.</li>
-        <li>2️⃣ Jika suara <strong>Bahasa Indonesia</strong> juga tiada pada browser tersebut, suara <strong>English (BI)</strong> akan mengambil alih secara automatik (sebab itu sebutan ayat Melayu mungkin bunyi agak pelat BI).</li>
-        <li>💡 Untuk ujian suara Melayu/Manglish sebenar yang tidak pelat, sila tekan pemain audio <strong>ElevenLabs</strong> di bawah!</li>
-      </ul>
-      <button class="btn-cyan" onclick="closeModal('ttsInfoModal')">Faham, Tutup</button>
-    </div>
-  </div>
-
-  <!-- 5. S.L.A.P Quick Info Modal (klik logo) -->
-<div class="modal-overlay" id="slapInfoModal" onclick="if(event.target===this) closeModal('slapInfoModal')">
-  <div class="modal-box about">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h2>🚗 Apa Itu S.L.A.P?</h2>
-      <button class="chat-close" onclick="closeModal('slapInfoModal')">✕</button>
-    </div>
-    <p style="color:#fff; font-weight:700; font-size:1.02rem;">
-      3 saat terlelap boleh meragut nyawa. S.L.A.P takkan biar itu berlaku.
-    </p>
-    <p>
-      <strong>S.L.A.P</strong> ialah <em>AI Co-Pilot</em> anti-microsleep. Ia mengesan mata kuyu secara automatik, <strong>menapis <em>false alarm</em> waktu jem</strong> (&lt; 15 km/j), dan mengejutkan pemandu melalui <strong>amaran 3 fasa</strong> + suara AI santai yang terus buat otak kembali segar.
-    </p>
-    <button class="btn-cyan" onclick="closeModal('slapInfoModal')">Tutup</button>
-  </div>
-</div>
-
   <!-- Top Bar -->
-<header class="topbar">
-  <div class="brand">
-    <h1 onclick="openModal('slapInfoModal')" style="cursor:pointer;" title="Apa itu S.L.A.P?">S.L.A.<span>P</span></h1>
-    <span class="badge">AI Co-Pilot Dashboard • by SLAPPERS</span>
-  </div>
-  <div class="top-status">
-    <div><span class="dot"></span>System Online</div>
-    <button class="btn-about" onclick="openModal('aboutModal')">ℹ️ About Us</button>
-  </div>
-</header>
+  <header class="topbar">
+    <div class="brand">
+      <h1>S.L.A.<span>P</span></h1>
+      <span class="badge">AI Co-Pilot Dashboard • by SLAPPERS</span>
+    </div>
+    <div class="top-status">
+      <div><span class="dot"></span>System Online</div>
+      <button class="btn-about" onclick="openModal('aboutModal')">ℹ️ About Us</button>
+    </div>
+  </header>
 
-  <!-- Row 1: Phase Testing + GPS -->
+  <!-- Row 1: Phase Testing + Live GPS Map -->
   <section class="dashboard">
     <div class="panel">
       <div class="panel-header">
         <div>🚨 Phase Testing &amp; Simulasi Amaran S.L.A.P</div>
-        <div class="header-right">
-          <span>OBD-II + MediaPipe Mockup</span>
-          <button class="help-icon-btn" onclick="openModal('ttsInfoModal')" title="Nota pasal suara TTS browser">?</button>
-        </div>
+        <span>OBD-II + MediaPipe Mockup</span>
       </div>
 
       <div class="metrics-row">
@@ -865,16 +747,6 @@
         <div class="status-text" id="statusText">Tekan butang Fasa 1, 2, atau 3 untuk rasa simulasi amaran S.L.A.P. Tekan "Saya Dah Bangun" untuk hentikan bunyi.</div>
       </div>
 
-      <!-- Line Dialog Pilihan Bahasa TTS -->
-      <div class="tts-lang-bar">
-        <span>🗣️ Bahasa TTS (Fasa 3 &amp; Tahniah):</span>
-        <select id="ttsLangSelect">
-          <option value="ms">Bahasa Melayu (MY)</option>
-          <option value="id">Bahasa Indonesia (ID)</option>
-          <option value="en">English (EN)</option>
-        </select>
-      </div>
-
       <div class="phase-buttons">
         <button class="btn-p1" onclick="triggerPhase(1)">Fasa 1: Beep Berulang</button>
         <button class="btn-p2" onclick="triggerPhase(2)">Fasa 2: Nursery Rhyme (0→100%)</button>
@@ -887,14 +759,32 @@
       </div>
     </div>
 
+    <!-- Live GPS Map (Menggantikan kotak Navigasi & R&R Terdekat) -->
     <div class="panel">
-      <div class="panel-header">
-        <div>🗺️ Navigasi &amp; R&amp;R Terdekat</div>
-        <span>Live GPS Module</span>
+      <div class="panel-header" style="margin-bottom: 10px;">
+        <div>🗺️ Navigasi &amp; Live GPS Map</div>
+        <span>OpenStreetMap • Dark Mode</span>
       </div>
-      <div class="gps-box">
-        <div class="gps-pill">🚧 GPS Under Construction</div>
-        <p>Ruang peta &amp; integrasi Google Maps API akan dibangunkan oleh SLAPPERS.</p>
+      <div class="gps-widget">
+        <div class="gps-top-bar">
+          <small id="gpsStatus" style="color: var(--muted); font-size: 0.78rem;">Tekan butang untuk aktifkan GPS masa nyata…</small>
+          <button class="btn-cyan" onclick="startLiveGPS()" id="gpsBtn" style="width: auto; padding: 7px 14px; font-size: 0.78rem;">
+            Aktifkan Live GPS
+          </button>
+        </div>
+
+        <div class="gps-stats">
+          <div class="gps-stat-card">
+            <div class="gps-stat-label">Kelajuan GPS</div>
+            <div class="gps-stat-val" id="gpsSpeed">0 km/j</div>
+          </div>
+          <div class="gps-stat-card">
+            <div class="gps-stat-label">Penapis False Alarm</div>
+            <div class="gps-stat-val" id="gpsFilterStatus" style="color: var(--amber); font-size: 0.82rem;">Menunggu GPS…</div>
+          </div>
+        </div>
+
+        <div id="slapMap"></div>
       </div>
     </div>
   </section>
@@ -1009,9 +899,9 @@
     // f = frekuensi (Hz), b = bilangan beat (1 = quarter note, 2 = half note / long note)
     const twinkleNotes = [
       { f: 261.63, b: 1 }, { f: 261.63, b: 1 }, { f: 392.00, b: 1 }, { f: 392.00, b: 1 },
-      { f: 440.00, b: 1 }, { f: 440.00, b: 1 }, { f: 392.00, b: 2 }, // "star" (long note)
+      { f: 440.00, b: 1 }, { f: 440.00, b: 1 }, { f: 392.00, b: 2 },
       { f: 349.23, b: 1 }, { f: 349.23, b: 1 }, { f: 329.63, b: 1 }, { f: 329.63, b: 1 },
-      { f: 293.66, b: 1 }, { f: 293.66, b: 1 }, { f: 261.63, b: 2 }  // "are" (long note)
+      { f: 293.66, b: 1 }, { f: 293.66, b: 1 }, { f: 261.63, b: 2 }
     ];
 
     function openModal(id) {
@@ -1024,6 +914,10 @@
       const anyOpen = document.querySelector('.modal-overlay.show');
       if (!anyOpen) {
         document.body.classList.remove('no-scroll');
+      }
+      // Kemas kini saiz peta bila modal ditutup supaya peta render penuh
+      if (slapMap) {
+        setTimeout(() => slapMap.invalidateSize(), 200);
       }
     }
 
@@ -1068,27 +962,13 @@
     }
 
     function speakText(text) {
-      if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-
-      const selected = document.getElementById('ttsLangSelect')?.value || 'ms';
-      const utter = new SpeechSynthesisUtterance(text);
-      const voices = window.speechSynthesis.getVoices();
-
-      // Cari suara ikut pilihan; kalau ms tak ada, fallback ke id; kalau id tak ada, browser auto-fallback ke BI
-      const preferred =
-        voices.find(v => v.lang.toLowerCase().includes(selected)) ||
-        (selected === 'ms' ? voices.find(v => v.lang.toLowerCase().includes('id')) : null);
-
-      if (preferred) {
-        utter.voice = preferred;
-        utter.lang = preferred.lang;
-      } else {
-        utter.lang = selected === 'en' ? 'en-US' : selected === 'id' ? 'id-ID' : 'ms-MY';
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'ms-MY';
+        utter.rate = 1.0;
+        window.speechSynthesis.speak(utter);
       }
-
-      utter.rate = 1.0;
-      window.speechSynthesis.speak(utter);
     }
 
     function toggleJam() {
@@ -1152,11 +1032,11 @@
         focusVal.style.color = '#ff7b00';
         let i = 0;
         currentVol = 0.05;
-        const beatMs = 380; // tempo
+        const beatMs = 380;
 
         function playNextNote() {
           const n = twinkleNotes[i % twinkleNotes.length];
-          const noteDuration = (n.b * beatMs * 0.85) / 1000; // 85% bunyi, 15% rest/jeda
+          const noteDuration = (n.b * beatMs * 0.85) / 1000;
           playTone(n.f, noteDuration, Math.min(currentVol, 0.9), 'triangle');
           volVal.textContent = Math.round(Math.min(currentVol, 1) * 100) + '%';
           currentVol = Math.min(currentVol + 0.07, 1.0);
@@ -1180,38 +1060,19 @@
         highFreqOsc.connect(highFreqGain);
         highFreqGain.connect(audioCtx.destination);
         highFreqOsc.start();
-
-        const lang = document.getElementById('ttsLangSelect')?.value || 'ms';
-        if (lang === 'en') {
-          speakText('Emergency alert! Please open your eyes and wake up immediately!');
-        } else if (lang === 'id') {
-          speakText('Peringatan darurat! Tolong buka mata dan bangun sekarang juga!');
-        } else {
-          speakText('Amaran kecemasan! Sila buka mata dan bangun sekarang juga!');
-        }
+        speakText('Amaran kecemasan! Sila buka mata dan bangun sekarang juga!');
       }
     }
 
     function wakeUpSuccess() {
       stopAllAlarms();
-      const lang = document.getElementById('ttsLangSelect')?.value || 'ms';
       document.getElementById('statusBanner').className = 'status-banner awake';
       document.getElementById('statusHeading').textContent = 'Status: Pemandu Berjaya Bangun ✅';
-
+      document.getElementById('statusText').textContent = '"Tahniah kerana berjaya untuk tidak membuat percubaan..."';
       const focusVal = document.getElementById('focusVal');
       focusVal.textContent = 'SEGAR';
       focusVal.style.color = '#00e676';
-
-      if (lang === 'en') {
-        document.getElementById('statusText').textContent = '"Congratulations for successfully staying awake!"';
-        speakText('Congratulations for successfully staying awake!');
-      } else if (lang === 'id') {
-        document.getElementById('statusText').textContent = '"Selamat karena berhasil untuk tetap terjaga!"';
-        speakText('Selamat karena berhasil untuk tetap terjaga!');
-      } else {
-        document.getElementById('statusText').textContent = '"Tahniah kerana berjaya untuk tidak membuat percubaan..."';
-        speakText('Tahniah kerana berjaya untuk tidak membuat percubaan');
-      }
+      speakText('Tahniah kerana berjaya untuk tidak membuat percubaan');
     }
 
     function scanCar() {
@@ -1260,92 +1121,86 @@
         box.scrollTop = box.scrollHeight;
       }, 500);
     }
-  </script>
-  <script>
-  let slapMap, slapMarker, slapWatchId;
 
-  // Inisialisasi peta (default: KL/Selangor sebelum GPS aktif)
-  document.addEventListener("DOMContentLoaded", () => {
-    slapMap = L.map("slapMap").setView([3.1390, 101.6869], 11);
+    // --- Live GPS Map Logic (OpenStreetMap rasmi, tanpa API Key) ---
+    let slapMap, slapMarker, slapWatchId;
 
-    // Tema Dark Mode (percuma, tak perlu API key)
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-      attribution: "&copy; OpenStreetMap &copy; CARTO",
-      maxZoom: 19
-    }).addTo(slapMap);
-  });
+    document.addEventListener("DOMContentLoaded", () => {
+      slapMap = L.map("slapMap").setView([3.3213, 101.5767], 12); // Default: Rawang / Selangor
 
-  function startLiveGPS() {
-    const statusEl = document.getElementById("gpsStatus");
-    const speedEl = document.getElementById("gpsSpeed");
-    const filterEl = document.getElementById("gpsFilterStatus");
-    const btnEl = document.getElementById("gpsBtn");
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors",
+        maxZoom: 19
+      }).addTo(slapMap);
+    });
 
-    if (!navigator.geolocation) {
-      statusEl.textContent = "Browser ini tidak menyokong GPS / Geolocation.";
-      statusEl.style.color = "#f87171";
-      return;
-    }
+    function startLiveGPS() {
+      const statusEl = document.getElementById("gpsStatus");
+      const speedEl = document.getElementById("gpsSpeed");
+      const filterEl = document.getElementById("gpsFilterStatus");
+      const btnEl = document.getElementById("gpsBtn");
 
-    // Jika sudah aktif, hentikan
-    if (slapWatchId) {
-      navigator.geolocation.clearWatch(slapWatchId);
-      slapWatchId = null;
-      btnEl.textContent = "Aktifkan Live GPS";
-      statusEl.textContent = "Penjejakan GPS dihentikan.";
-      statusEl.style.color = "#94a3b8";
-      return;
-    }
+      if (!navigator.geolocation) {
+        statusEl.textContent = "Browser tidak menyokong GPS.";
+        statusEl.style.color = "#ff3d57";
+        return;
+      }
 
-    statusEl.textContent = "Mencari isyarat GPS… (Sila tekan 'Allow' jika diminta)";
-    statusEl.style.color = "#00e5ff";
-    btnEl.textContent = "Hentikan GPS";
-
-    slapWatchId = navigator.geolocation.watchPosition(
-      (pos) => {
-        const lat = pos.coords.latitude;
-        const lng = pos.coords.longitude;
-        // Tukar m/s ke km/j (jika null / guna laptop, jadikan 0)
-        const speedKmh = pos.coords.speed ? Math.round(pos.coords.speed * 3.6) : 0;
-
-        // Kemas kini UI
-        statusEl.textContent = `Aktif • ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-        statusEl.style.color = "#4ade80";
-        speedEl.textContent = `${speedKmh} km/j`;
-
-        if (speedKmh < 15) {
-          filterEl.textContent = "Mod Jem / Pegun (Amaran Ditapis)";
-          filterEl.style.color = "#fbbf24";
-        } else {
-          filterEl.textContent = "Pemanduan Aktif (S.L.A.P Sedia)";
-          filterEl.style.color = "#4ade80";
-        }
-
-        // Kemas kini marker & fokus peta
-        if (!slapMarker) {
-          slapMarker = L.circleMarker([lat, lng], {
-            radius: 9,
-            fillColor: "#00e5ff",
-            color: "#ffffff",
-            weight: 2,
-            opacity: 1,
-            fillOpacity: 0.9
-          }).addTo(slapMap).bindPopup("<b>Lokasi Anda (S.L.A.P)</b>").openPopup();
-          slapMap.setView([lat, lng], 15);
-        } else {
-          slapMarker.setLatLng([lat, lng]);
-          slapMap.panTo([lat, lng]);
-        }
-      },
-      (err) => {
-        statusEl.textContent = "Gagal akses GPS: Sila benarkan izin lokasi di browser.";
-        statusEl.style.color = "#f87171";
-        btnEl.textContent = "Aktifkan Live GPS";
+      if (slapWatchId) {
+        navigator.geolocation.clearWatch(slapWatchId);
         slapWatchId = null;
-      },
-      { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
-    );
-  }
-</script>
+        btnEl.textContent = "Aktifkan Live GPS";
+        statusEl.textContent = "Penjejakan GPS dihentikan.";
+        statusEl.style.color = "#8496b2";
+        return;
+      }
+
+      statusEl.textContent = "Mencari isyarat GPS… (Tekan 'Allow')";
+      statusEl.style.color = "#00d4ff";
+      btnEl.textContent = "Hentikan GPS";
+
+      slapWatchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const speedKmh = pos.coords.speed ? Math.round(pos.coords.speed * 3.6) : 0;
+
+          statusEl.textContent = `Aktif • ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+          statusEl.style.color = "#00e676";
+          speedEl.textContent = `${speedKmh} km/j`;
+
+          if (speedKmh < 15) {
+            filterEl.textContent = "Mod Jem (<15 km/j)";
+            filterEl.style.color = "#ffab00";
+          } else {
+            filterEl.textContent = "Aktif (S.L.A.P Sedia)";
+            filterEl.style.color = "#00e676";
+          }
+
+          if (!slapMarker) {
+            slapMarker = L.circleMarker([lat, lng], {
+              radius: 9,
+              fillColor: "#00d4ff",
+              color: "#ffffff",
+              weight: 2,
+              opacity: 1,
+              fillOpacity: 0.9
+            }).addTo(slapMap).bindPopup("<b>Lokasi Anda (S.L.A.P)</b>").openPopup();
+            slapMap.setView([lat, lng], 15);
+          } else {
+            slapMarker.setLatLng([lat, lng]);
+            slapMap.panTo([lat, lng]);
+          }
+        },
+        () => {
+          statusEl.textContent = "Gagal akses GPS. Sila benarkan izin lokasi.";
+          statusEl.style.color = "#ff3d57";
+          btnEl.textContent = "Aktifkan Live GPS";
+          slapWatchId = null;
+        },
+        { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
+      );
+    }
+  </script>
 </body>
 </html>
