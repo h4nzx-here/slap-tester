@@ -31,7 +31,7 @@
       color: var(--text);
       min-height: 100vh;
       padding: 16px;
-      padding-bottom: 84px; /* ruang untuk bubble chat */
+      padding-bottom: 84px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -72,7 +72,21 @@
       gap: 14px;
       font-size: 0.85rem;
       color: var(--muted);
+      flex-wrap: wrap;
     }
+
+    .btn-about {
+      background: rgba(0, 212, 255, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 212, 255, 0.45);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-about:hover { background: rgba(0, 212, 255, 0.25); }
 
     .dot {
       display: inline-block;
@@ -229,7 +243,7 @@
 
     .gps-box p { color: var(--muted); font-size: 0.84rem; max-width: 260px; }
 
-    /* 1. Check Kereta */
+    /* Check Kereta */
     .car-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -251,7 +265,7 @@
     .car-item .val { font-weight: 700; color: var(--green); }
     .car-item .val.warn { color: var(--amber); }
 
-    /* 3. Reward System */
+    /* Reward System */
     .reward-top {
       display: flex;
       justify-content: space-between;
@@ -285,7 +299,7 @@
 
     .progress-bar {
       height: 100%;
-      width: 68%;
+      width: 84%;
       background: linear-gradient(90deg, var(--cyan), var(--green));
     }
 
@@ -297,7 +311,7 @@
       color: var(--muted);
     }
 
-    /* 7. TTS Audio Tester */
+    /* TTS Audio Tester */
     .voice-stack {
       display: flex;
       flex-direction: column;
@@ -319,7 +333,7 @@
     .voice-card p { font-size: 0.8rem; color: var(--muted); font-style: italic; }
     audio { width: 100%; height: 34px; }
 
-    /* 5. Feedback Panel */
+    /* Feedback Panel */
     .feedback-panel {
       background: linear-gradient(135deg, rgba(0, 212, 255, 0.12), rgba(0, 230, 118, 0.08));
       border-color: rgba(0, 212, 255, 0.35);
@@ -341,11 +355,78 @@
       font-weight: 700;
       font-size: 0.88rem;
       width: 100%;
+      text-align: center;
     }
 
     footer { text-align: center; color: var(--muted); font-size: 0.76rem; }
 
-    /* 4. Floating SLAP_AI Chat Bubble & Popup */
+    /* Center Modals (Disclaimer & About Us) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 13, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 2000;
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      max-width: 480px;
+      width: 100%;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-box.warning { border-color: rgba(255, 171, 0, 0.6); }
+    .modal-box.about { border-color: rgba(0, 212, 255, 0.55); text-align: left; }
+
+    .modal-icon { font-size: 2.2rem; line-height: 1; }
+    .modal-box h2 { font-size: 1.25rem; color: #fff; }
+    .modal-box p { font-size: 0.9rem; color: var(--muted); line-height: 1.5; }
+    .modal-box ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.86rem;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .btn-primary {
+      background: var(--amber);
+      color: #111;
+      font-weight: 700;
+      padding: 12px;
+      border-radius: 10px;
+      width: 100%;
+    }
+
+    .btn-cyan {
+      background: var(--cyan);
+      color: #06101d;
+      font-weight: 700;
+      padding: 12px;
+      border-radius: 10px;
+      width: 100%;
+    }
+
+    /* Floating SLAP_AI Chat Bubble */
     .chat-fab {
       position: fixed;
       bottom: 20px;
@@ -397,12 +478,7 @@
     }
 
     .chat-header-title { font-weight: 700; font-size: 0.92rem; color: var(--cyan); }
-    .chat-close {
-      background: transparent;
-      color: var(--muted);
-      padding: 4px 8px;
-      font-size: 1.1rem;
-    }
+    .chat-close { background: transparent; color: var(--muted); padding: 4px 8px; font-size: 1.1rem; }
 
     .chat-messages {
       flex: 1;
@@ -413,14 +489,7 @@
       gap: 10px;
     }
 
-    .msg {
-      padding: 9px 12px;
-      border-radius: 12px;
-      font-size: 0.84rem;
-      max-width: 85%;
-      line-height: 1.4;
-    }
-
+    .msg { padding: 9px 12px; border-radius: 12px; font-size: 0.84rem; max-width: 85%; line-height: 1.4; }
     .msg.ai { background: var(--panel-2); border: 1px solid var(--border); align-self: flex-start; color: var(--text); }
     .msg.user { background: var(--cyan); color: #06101d; align-self: flex-end; font-weight: 600; }
 
@@ -443,14 +512,8 @@
       outline: none;
     }
 
-    .chat-input-bar button {
-      background: var(--cyan);
-      color: #06101d;
-      padding: 0 14px;
-      font-weight: 700;
-    }
+    .chat-input-bar button { background: var(--cyan); color: #06101d; padding: 0 14px; font-weight: 700; }
 
-    /* Responsive: Phone Fullscreen Popup */
     @media (max-width: 960px) {
       .dashboard, .bottom-grid { grid-template-columns: 1fr; }
       .metrics-row { grid-template-columns: repeat(2, 1fr); }
@@ -458,17 +521,52 @@
 
     @media (max-width: 600px) {
       .phase-buttons { grid-template-columns: 1fr; }
-      .chat-popup {
-        inset: 0;
-        width: 100vw;
-        height: 100dvh;
-        border-radius: 0;
-        border: none;
-      }
+      .chat-popup { inset: 0; width: 100vw; height: 100dvh; border-radius: 0; border: none; }
     }
   </style>
 </head>
 <body>
+  <!-- 1. Disclaimer / Warning Modal (Auto-show on load/refresh) -->
+  <div class="modal-overlay show" id="disclaimerModal">
+    <div class="modal-box warning">
+      <div class="modal-icon">⚠️</div>
+      <h2>Amaran &amp; Penafian (Disclaimer)</h2>
+      <p>
+        Website ini hanyalah <strong>prototaip ujian (tester)</strong> untuk projek <strong>S.L.A.P</strong> dan bukan produk akhir yang sebenar.
+      </p>
+      <ul style="text-align: left;">
+        <li>🎧 <strong>Sila perlahankan volume headphone/earphone</strong> anda sebelum menekan butang Fasa 2 &amp; Fasa 3 (bunyi <em>ascending</em> &amp; frekuensi tinggi boleh jadi agak kuat/nyaring).</li>
+        <li>🧪 Semua data kelajuan, GPS, diagnostik kereta &amp; reward adalah <strong>simulasi sahaja</strong>.</li>
+        <li>💬 Ada cadangan? Kongsikan terus di ruangan <strong>Google Form Feedback</strong>.</li>
+      </ul>
+      <button class="btn-primary" onclick="closeModal('disclaimerModal')">Saya Faham &amp; Teruskan →</button>
+    </div>
+  </div>
+
+  <!-- 2. About Us Modal -->
+  <div class="modal-overlay" id="aboutModal" onclick="if(event.target===this) closeModal('aboutModal')">
+    <div class="modal-box about">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2>👥 About Us — SLAPPERS</h2>
+        <button class="chat-close" onclick="closeModal('aboutModal')">✕</button>
+      </div>
+      <p>
+        Kami adalah <strong>3 orang ahli kumpulan (Tingkatan 4, SBPI Rawang)</strong> yang membangunkan prototaip sistem <strong>S.L.A.P</strong> untuk pertandingan inovasi <strong>MIYIO</strong> tahun ini.
+      </p>
+      <ul>
+        <li>🏫 <strong>Sekolah:</strong> SBPI Rawang (Form 4, 2027)</li>
+        <li>🚀 <strong>Nama Pasukan:</strong> SLAPPERS (3 ahli)</li>
+        <li>🎯 <strong>Tujuan:</strong> Website ini hanyalah untuk <strong>ujian awal &amp; mengumpul maklum balas</strong> — bukan versi akhir produk sebenar.</li>
+      </ul>
+      <p>Kalau ada sebarang idea, teguran, atau cadangan penambahbaikan, boleh terus tulis dekat Google Form kami:</p>
+      <a class="cta-btn" href="https://forms.gle/uTkzFLoNVrpF83vc6" target="_blank" rel="noopener noreferrer">
+        Isi Google Form Feedback →
+      </a>
+      <button class="btn-cyan" onclick="closeModal('aboutModal')">Tutup</button>
+    </div>
+  </div>
+
+  <!-- Top Bar -->
   <header class="topbar">
     <div class="brand">
       <h1>S.L.A.<span>P</span></h1>
@@ -476,13 +574,12 @@
     </div>
     <div class="top-status">
       <div><span class="dot"></span>System Online</div>
-      <div>Mode: Complete Prototype v3.0</div>
+      <button class="btn-about" onclick="openModal('aboutModal')">ℹ️ About Us</button>
     </div>
   </header>
 
   <!-- Row 1: Phase Testing + GPS -->
   <section class="dashboard">
-    <!-- 6. Phase Testing -->
     <div class="panel">
       <div class="panel-header">
         <div>🚨 Phase Testing &amp; Simulasi Amaran S.L.A.P</div>
@@ -529,7 +626,6 @@
       </div>
     </div>
 
-    <!-- 2. GPS Corner -->
     <div class="panel">
       <div class="panel-header">
         <div>🗺️ Navigasi &amp; R&amp;R Terdekat</div>
@@ -542,9 +638,8 @@
     </div>
   </section>
 
-  <!-- Row 2: Check Kereta + Reward System + TTS Voice + Feedback -->
+  <!-- Row 2: Check Kereta + Reward + TTS Voice + Feedback -->
   <section class="bottom-grid">
-    <!-- 1. Check Kereta & 3. Reward System stacked neatly -->
     <div class="panel" style="gap: 16px;">
       <div>
         <div class="panel-header" style="margin-bottom: 10px;">
@@ -576,7 +671,7 @@
           <span>Progress ke Platinum (500 pts)</span>
           <span>84%</span>
         </div>
-        <div class="progress-wrap"><div class="progress-bar" style="width: 84%;"></div></div>
+        <div class="progress-wrap"><div class="progress-bar"></div></div>
         <div class="reward-perks">
           <div>🔥 Streak Pemanduan Segar: <strong style="color:#fff;">7 Hari</strong></div>
           <div>🎁 Tebus Baucar Kopi / Tol di 500 pts</div>
@@ -584,7 +679,6 @@
       </div>
     </div>
 
-    <!-- 7. TTS Test Voice -->
     <div class="panel">
       <div class="panel-header">
         <div>🎙️ TTS Test Voice (ElevenLabs)</div>
@@ -608,21 +702,20 @@
       </div>
     </div>
 
-    <!-- 5. Feedback -->
     <div class="panel feedback-panel">
       <h3>💬 Feedback (1 Minit Je!)</h3>
-      <p>Bantu pasukan SLAPPERS pilih suara &amp; ciri terbaik untuk sistem S.L.A.P.</p>
-      <a class="cta-btn" href="LINK_GOOGLE_FORM_KAU_KAT_SINI" target="_blank" rel="noopener noreferrer">
+      <p>Bantu pasukan SLAPPERS (SBPI Rawang) pilih suara &amp; ciri terbaik untuk sistem S.L.A.P.</p>
+      <a class="cta-btn" href="https://forms.gle/uTkzFLoNVrpF83vc6" target="_blank" rel="noopener noreferrer">
         Isi Google Form →
       </a>
     </div>
   </section>
 
   <footer>
-    &copy; 2027 SLAPPERS. All rights reserved. S.L.A.P Prototype Tester.
+    &copy; 2027 SLAPPERS (SBPI Rawang). All rights reserved. MIYIO Prototype Tester.
   </footer>
 
-  <!-- 4. Floating SLAP_AI Chat Bubble -->
+  <!-- Floating SLAP_AI Chat Bubble -->
   <button class="chat-fab" onclick="toggleChat()" title="Buka SLAP_AI">
     <span>🤖</span>
     SLAP_AI
@@ -655,6 +748,14 @@
       261.63, 261.63, 392.00, 392.00, 440.00, 440.00, 392.00,
       349.23, 349.23, 329.63, 329.63, 293.66, 293.66, 261.63
     ];
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('show');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('show');
+    }
 
     function ensureAudioCtx() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -795,7 +896,6 @@
       speakText('Tahniah kerana berjaya untuk tidak membuat percubaan');
     }
 
-    // 1. Check Kereta mock scanner
     function scanCar() {
       const scanStatus = document.getElementById('scanStatus');
       scanStatus.textContent = 'Mengimbas...';
@@ -808,7 +908,6 @@
       }, 800);
     }
 
-    // 4. SLAP_AI Chat Popup
     function toggleChat() {
       document.getElementById('chatPopup').classList.toggle('open');
     }
