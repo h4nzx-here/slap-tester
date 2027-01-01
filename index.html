@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MIYIO — AI Co-Pilot Dashboard Tester</title>
+  <title>S.L.A.P — Complete AI Co-Pilot Dashboard</title>
   <style>
     :root {
       --bg: #070b12;
@@ -31,6 +31,7 @@
       color: var(--text);
       min-height: 100vh;
       padding: 16px;
+      padding-bottom: 84px; /* ruang untuk bubble chat */
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -49,20 +50,9 @@
       gap: 10px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand h1 {
-      font-size: 1.4rem;
-      letter-spacing: 2px;
-    }
-
-    .brand h1 span {
-      color: var(--cyan);
-    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand h1 { font-size: 1.45rem; letter-spacing: 2px; }
+    .brand h1 span { color: var(--cyan); }
 
     .badge {
       background: rgba(0, 212, 255, 0.12);
@@ -94,13 +84,18 @@
       margin-right: 6px;
     }
 
-    /* Main Landscape Grid */
+    /* Landscape Grid */
     .dashboard {
       display: grid;
-      grid-template-columns: 1.6fr 1fr;
-      grid-template-rows: auto auto;
+      grid-template-columns: 1.55fr 1fr;
       gap: 14px;
-      flex: 1;
+      width: 100%;
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1.2fr 0.8fr;
+      gap: 14px;
       width: 100%;
     }
 
@@ -125,54 +120,39 @@
     }
 
     .panel-header span {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--muted);
       font-weight: 500;
     }
 
-    /* Telemetry Metrics */
+    /* Telemetry Row */
     .metrics-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
     .metric {
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
+      padding: 12px;
     }
 
-    .metric-label {
-      font-size: 0.7rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
+    .metric-label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .metric-value { font-size: 1.3rem; font-weight: 700; margin-top: 4px; }
+    .metric-sub { font-size: 0.72rem; color: var(--green); margin-top: 2px; }
 
-    .metric-value {
-      font-size: 1.45rem;
-      font-weight: 700;
-      margin-top: 4px;
-    }
-
-    .metric-sub {
-      font-size: 0.75rem;
-      color: var(--green);
-      margin-top: 3px;
-    }
-
-    /* Alert Simulation Banner */
+    /* Phase Status Banner */
     .status-banner {
       background: #0a101b;
       border: 1px solid var(--border);
       border-left: 5px solid var(--green);
       border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
-      min-height: 82px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      min-height: 78px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -182,63 +162,43 @@
     .status-banner.phase1 { border-left-color: var(--amber); background: rgba(255, 171, 0, 0.08); }
     .status-banner.phase2 { border-left-color: var(--orange); background: rgba(255, 123, 0, 0.1); }
     .status-banner.phase3 { border-left-color: var(--red); background: rgba(255, 61, 87, 0.13); }
+    .status-banner.awake  { border-left-color: var(--green); background: rgba(0, 230, 118, 0.1); }
 
-    .status-heading {
-      font-weight: 700;
-      font-size: 1rem;
-      margin-bottom: 4px;
-    }
-
-    .status-text {
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
+    .status-heading { font-weight: 700; font-size: 0.96rem; margin-bottom: 3px; }
+    .status-text { color: var(--muted); font-size: 0.86rem; }
 
     /* Buttons */
     .phase-buttons {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     button {
       cursor: pointer;
       border: none;
       border-radius: 10px;
-      padding: 13px 12px;
+      padding: 12px 10px;
       font-weight: 600;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       transition: transform 0.1s ease, opacity 0.2s ease;
     }
 
     button:active { transform: scale(0.97); }
-
     .btn-p1 { background: var(--amber); color: #111; }
     .btn-p2 { background: var(--orange); color: #fff; }
     .btn-p3 { background: var(--red); color: #fff; }
+    .btn-awake { background: var(--green); color: #06140c; font-weight: 700; flex: 1.2; }
 
-    .controls-footer {
-      display: flex;
-      gap: 10px;
-      margin-top: auto;
-    }
+    .controls-footer { display: flex; gap: 10px; margin-top: auto; }
+    .btn-outline { flex: 1; background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { border-color: var(--cyan); }
 
-    .btn-outline {
-      flex: 1;
-      background: transparent;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-outline:hover {
-      border-color: var(--cyan);
-    }
-
-    /* GPS Corner (Under Construction) */
+    /* GPS Corner */
     .gps-box {
       flex: 1;
-      min-height: 220px;
+      min-height: 210px;
       border-radius: 12px;
       border: 1px dashed #33486e;
       background-color: #090e18;
@@ -252,7 +212,6 @@
       justify-content: center;
       text-align: center;
       padding: 20px;
-      position: relative;
     }
 
     .gps-pill {
@@ -261,24 +220,88 @@
       border: 1px solid rgba(255, 171, 0, 0.45);
       padding: 5px 14px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       letter-spacing: 1px;
       text-transform: uppercase;
       margin-bottom: 10px;
     }
 
-    .gps-box p {
-      color: var(--muted);
-      font-size: 0.85rem;
-      max-width: 260px;
-    }
+    .gps-box p { color: var(--muted); font-size: 0.84rem; max-width: 260px; }
 
-    /* Audio Voice Panel */
-    .voice-grid {
+    /* 1. Check Kereta */
+    .car-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .car-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+
+    .car-item .val { font-weight: 700; color: var(--green); }
+    .car-item .val.warn { color: var(--amber); }
+
+    /* 3. Reward System */
+    .reward-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .pts-big { font-size: 1.5rem; font-weight: 800; color: var(--cyan); }
+    .tier-badge {
+      background: rgba(0, 230, 118, 0.15);
+      color: var(--green);
+      border: 1px solid rgba(0, 230, 118, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .progress-wrap {
+      background: #090e18;
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin: 6px 0 12px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 68%;
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+    }
+
+    .reward-perks {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* 7. TTS Audio Tester */
+    .voice-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
       flex: 1;
     }
 
@@ -286,31 +309,17 @@
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
-    .voice-card h3 {
-      font-size: 0.92rem;
-      color: var(--cyan);
-      margin-bottom: 4px;
-    }
+    .voice-card h3 { font-size: 0.88rem; color: var(--cyan); }
+    .voice-card p { font-size: 0.8rem; color: var(--muted); font-style: italic; }
+    audio { width: 100%; height: 34px; }
 
-    .voice-card p {
-      font-size: 0.85rem;
-      color: var(--muted);
-      font-style: italic;
-    }
-
-    audio {
-      width: 100%;
-      height: 36px;
-    }
-
-    /* Feedback Panel */
+    /* 5. Feedback Panel */
     .feedback-panel {
       background: linear-gradient(135deg, rgba(0, 212, 255, 0.12), rgba(0, 230, 118, 0.08));
       border-color: rgba(0, 212, 255, 0.35);
@@ -320,65 +329,163 @@
       gap: 12px;
     }
 
-    .feedback-panel p {
-      color: var(--muted);
-      font-size: 0.9rem;
-      max-width: 340px;
-    }
+    .feedback-panel p { color: var(--muted); font-size: 0.86rem; }
 
     .cta-btn {
       display: inline-block;
       background: var(--cyan);
       color: #06101d;
       text-decoration: none;
-      padding: 12px 24px;
+      padding: 11px 20px;
       border-radius: 10px;
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
+      width: 100%;
     }
 
-    .cta-btn:hover { opacity: 0.9; }
+    footer { text-align: center; color: var(--muted); font-size: 0.76rem; }
 
-    footer {
-      text-align: center;
+    /* 4. Floating SLAP_AI Chat Bubble & Popup */
+    .chat-fab {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), #0072ff);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.65rem;
+      letter-spacing: 0.5px;
+      box-shadow: 0 8px 25px rgba(0, 212, 255, 0.45);
+      z-index: 1000;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .chat-fab span { font-size: 1.15rem; line-height: 1; margin-bottom: 1px; }
+
+    .chat-popup {
+      position: fixed;
+      bottom: 92px;
+      right: 20px;
+      width: 340px;
+      height: 440px;
+      background: var(--panel);
+      border: 1px solid var(--cyan);
+      border-radius: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 1001;
+    }
+
+    .chat-popup.open { display: flex; }
+
+    .chat-header {
+      background: #132038;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chat-header-title { font-weight: 700; font-size: 0.92rem; color: var(--cyan); }
+    .chat-close {
+      background: transparent;
       color: var(--muted);
-      font-size: 0.78rem;
-      padding-top: 2px;
+      padding: 4px 8px;
+      font-size: 1.1rem;
     }
 
-    /* Responsive fallback for narrow phone portrait */
-    @media (max-width: 900px) {
-      .dashboard {
-        grid-template-columns: 1fr;
-      }
-      .metrics-row {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .voice-grid, .phase-buttons {
-        grid-template-columns: 1fr;
+    .chat-messages {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg {
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      max-width: 85%;
+      line-height: 1.4;
+    }
+
+    .msg.ai { background: var(--panel-2); border: 1px solid var(--border); align-self: flex-start; color: var(--text); }
+    .msg.user { background: var(--cyan); color: #06101d; align-self: flex-end; font-weight: 600; }
+
+    .chat-input-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px;
+      background: #0b111c;
+      border-top: 1px solid var(--border);
+    }
+
+    .chat-input-bar input {
+      flex: 1;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .chat-input-bar button {
+      background: var(--cyan);
+      color: #06101d;
+      padding: 0 14px;
+      font-weight: 700;
+    }
+
+    /* Responsive: Phone Fullscreen Popup */
+    @media (max-width: 960px) {
+      .dashboard, .bottom-grid { grid-template-columns: 1fr; }
+      .metrics-row { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 600px) {
+      .phase-buttons { grid-template-columns: 1fr; }
+      .chat-popup {
+        inset: 0;
+        width: 100vw;
+        height: 100dvh;
+        border-radius: 0;
+        border: none;
       }
     }
   </style>
 </head>
 <body>
-  <!-- Top Header Bar -->
   <header class="topbar">
     <div class="brand">
-      <h1>MI<span>YIO</span></h1>
-      <span class="badge">AI Co-Pilot Tester • v2.0</span>
+      <h1>S.L.A.<span>P</span></h1>
+      <span class="badge">AI Co-Pilot Dashboard • by SLAPPERS</span>
     </div>
     <div class="top-status">
       <div><span class="dot"></span>System Online</div>
-      <div>Mode: Prototype Simulation</div>
+      <div>Mode: Complete Prototype v3.0</div>
     </div>
   </header>
 
-  <!-- Main Landscape Dashboard -->
-  <main class="dashboard">
-    <!-- Top Left: Telemetry + 3-Phase Alert Simulator -->
-    <section class="panel">
+  <!-- Row 1: Phase Testing + GPS -->
+  <section class="dashboard">
+    <!-- 6. Phase Testing -->
+    <div class="panel">
       <div class="panel-header">
-        <div>📊 Telemetry &amp; Simulasi Amaran 3 Fasa</div>
+        <div>🚨 Phase Testing &amp; Simulasi Amaran S.L.A.P</div>
         <span>OBD-II + MediaPipe Mockup</span>
       </div>
 
@@ -394,9 +501,9 @@
           <div class="metric-sub">PERCLOS: 4%</div>
         </div>
         <div class="metric">
-          <div class="metric-label">Reward Points</div>
-          <div class="metric-value" style="color: var(--cyan);">420 pts</div>
-          <div class="metric-sub">Pemanduan Selamat</div>
+          <div class="metric-label">Volume Amaran</div>
+          <div class="metric-value" id="volVal" style="color: var(--cyan);">0%</div>
+          <div class="metric-sub">Auto-Ascending</div>
         </div>
         <div class="metric">
           <div class="metric-label">Anti-False Alarm</div>
@@ -407,104 +514,184 @@
 
       <div class="status-banner" id="statusBanner">
         <div class="status-heading" id="statusHeading">Status: Pemanduan Normal</div>
-        <div class="status-text" id="statusText">Tekan mana-mana butang fasa di bawah untuk uji tindak balas amaran MIYIO.</div>
+        <div class="status-text" id="statusText">Tekan butang Fasa 1, 2, atau 3 untuk rasa simulasi amaran S.L.A.P. Tekan "Saya Dah Bangun" untuk hentikan bunyi.</div>
       </div>
 
       <div class="phase-buttons">
-        <button class="btn-p1" onclick="triggerPhase(1)">Fasa 1: Beep Offline</button>
-        <button class="btn-p2" onclick="triggerPhase(2)">Fasa 2: Amaran Suara</button>
-        <button class="btn-p3" onclick="triggerPhase(3)">Fasa 3: Manglish AI</button>
+        <button class="btn-p1" onclick="triggerPhase(1)">Fasa 1: Beep Berulang</button>
+        <button class="btn-p2" onclick="triggerPhase(2)">Fasa 2: Nursery Rhyme (0→100%)</button>
+        <button class="btn-p3" onclick="triggerPhase(3)">Fasa 3: TTS + High Freq</button>
       </div>
 
       <div class="controls-footer">
+        <button class="btn-awake" onclick="wakeUpSuccess()">✅ Saya Dah Bangun (Stop)</button>
         <button class="btn-outline" id="jamToggle" onclick="toggleJam()">Aktifkan Mod Jem (&lt; 15 km/j)</button>
-        <button class="btn-outline" onclick="resetStatus()">Reset Normal</button>
       </div>
-    </section>
+    </div>
 
-    <!-- Top Right: GPS Corner (Under Construction) -->
-    <section class="panel">
+    <!-- 2. GPS Corner -->
+    <div class="panel">
       <div class="panel-header">
         <div>🗺️ Navigasi &amp; R&amp;R Terdekat</div>
         <span>Live GPS Module</span>
       </div>
       <div class="gps-box">
         <div class="gps-pill">🚧 GPS Under Construction</div>
-        <p>Ruang peta &amp; integrasi Google Maps API untuk cadangan R&amp;R automatik sedang dibangunkan.</p>
+        <p>Ruang peta &amp; integrasi Google Maps API untuk cadangan R&amp;R automatik sedang dibangunkan oleh SLAPPERS.</p>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- Bottom Left: Audio Tester -->
-    <section class="panel">
+  <!-- Row 2: Check Kereta + Reward System + TTS Voice + Feedback -->
+  <section class="bottom-grid">
+    <!-- 1. Check Kereta & 3. Reward System stacked neatly -->
+    <div class="panel" style="gap: 16px;">
+      <div>
+        <div class="panel-header" style="margin-bottom: 10px;">
+          <div>🚗 Check Kereta (Vehicle Health)</div>
+          <span id="scanStatus">OBD-II Connected</span>
+        </div>
+        <div class="car-grid">
+          <div class="car-item"><span>Enjin</span><span class="val" id="carEngine">Normal</span></div>
+          <div class="car-item"><span>Suhu Coolant</span><span class="val" id="carTemp">89°C</span></div>
+          <div class="car-item"><span>Bateri</span><span class="val" id="carBatt">12.6V</span></div>
+          <div class="car-item"><span>Tekanan Tayar</span><span class="val warn" id="carTire">31 PSI</span></div>
+        </div>
+        <button class="btn-outline" style="width: 100%; padding: 9px;" onclick="scanCar()">🔍 Imbas Kereta Sekarang</button>
+      </div>
+
+      <div style="border-top: 1px solid var(--border); padding-top: 14px;">
+        <div class="panel-header" style="margin-bottom: 10px;">
+          <div>🏆 Reward System</div>
+          <span>Safe Driving Points</span>
+        </div>
+        <div class="reward-top">
+          <div>
+            <div style="font-size: 0.72rem; color: var(--muted);">Jumlah Mata</div>
+            <div class="pts-big" id="rewardPts">420 pts</div>
+          </div>
+          <div class="tier-badge">TIER: GOLD DRIVER</div>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted);">
+          <span>Progress ke Platinum (500 pts)</span>
+          <span>84%</span>
+        </div>
+        <div class="progress-wrap"><div class="progress-bar" style="width: 84%;"></div></div>
+        <div class="reward-perks">
+          <div>🔥 Streak Pemanduan Segar: <strong style="color:#fff;">7 Hari</strong></div>
+          <div>🎁 Tebus Baucar Kopi / Tol di 500 pts</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. TTS Test Voice -->
+    <div class="panel">
       <div class="panel-header">
-        <div>🎙️ Uji Perbandingan Suara (ElevenLabs TTS)</div>
+        <div>🎙️ TTS Test Voice (ElevenLabs)</div>
         <span>Pilih suara paling berkesan</span>
       </div>
-      <div class="voice-grid">
+      <div class="voice-stack">
         <div class="voice-card">
-          <div>
-            <h3>Pilihan A — Suara Perempuan (Manglish)</h3>
-            <p>"Wey, you look sleepy lah. Want me to find the nearest R&amp;R ke?"</p>
-          </div>
+          <h3>Pilihan A — Suara Perempuan (Manglish)</h3>
+          <p>"Hey, you look sleepy lah. Want me to find the nearest R&amp;R ke?"</p>
           <audio controls>
             <source src="perempuan.mp3" type="audio/mpeg" />
-            Browser anda tidak menyokong pemain audio.
           </audio>
         </div>
-
         <div class="voice-card">
-          <div>
-            <h3>Pilihan B — Suara Lelaki (Santai / Lawak)</h3>
-            <p>"Weh, gajah terbang! Jom la singgah kopi sekejap. You look sleepy ah."</p>
-          </div>
+          <h3>Pilihan B — Suara Lelaki (Santai / Lawak)</h3>
+          <p>"Weh gajah terbang! Jom la singgah kopi sekejap. You look tired ah."</p>
           <audio controls>
             <source src="lelaki.mp3" type="audio/mpeg" />
-            Browser anda tidak menyokong pemain audio.
           </audio>
         </div>
       </div>
-    </section>
+    </div>
 
-    <!-- Bottom Right: Feedback CTA -->
-    <section class="panel feedback-panel">
-      <h3>💬 Bagi Feedback Korang (1 Minit Je!)</h3>
-      <p>Bantu pasukan kami pilih suara &amp; ciri terbaik untuk sistem SLAP sebelum pertandingan tahun depan.</p>
+    <!-- 5. Feedback -->
+    <div class="panel feedback-panel">
+      <h3>💬 Feedback (1 Minit Je!)</h3>
+      <p>Bantu pasukan SLAPPERS pilih suara &amp; ciri terbaik untuk sistem S.L.A.P.</p>
       <a class="cta-btn" href="LINK_GOOGLE_FORM_KAU_KAT_SINI" target="_blank" rel="noopener noreferrer">
-        Isi Google Form Feedback →
+        Isi Google Form →
       </a>
-    </section>
-  </main>
+    </div>
+  </section>
 
   <footer>
-    &copy; 2027 SLAPPERS. All rights reserved. Prototype Demonstration Only.
+    &copy; 2027 SLAPPERS. All rights reserved. S.L.A.P Prototype Tester.
   </footer>
+
+  <!-- 4. Floating SLAP_AI Chat Bubble -->
+  <button class="chat-fab" onclick="toggleChat()" title="Buka SLAP_AI">
+    <span>🤖</span>
+    SLAP_AI
+  </button>
+
+  <div class="chat-popup" id="chatPopup">
+    <div class="chat-header">
+      <div class="chat-header-title">🤖 SLAP_AI Co-Pilot</div>
+      <button class="chat-close" onclick="toggleChat()">✕</button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="msg ai">Hai! Aku <strong>SLAP_AI</strong>. Tengah mengantuk ke? Tanya je apa-apa pasal kereta, R&amp;R terdekat, atau borak dengan aku supaya tak tertidur!</div>
+    </div>
+    <div class="chat-input-bar">
+      <input type="text" id="chatInput" placeholder="Taip mesej kat SLAP_AI..." onkeypress="if(event.key==='Enter') sendChat()" />
+      <button onclick="sendChat()">Hantar</button>
+    </div>
+  </div>
 
   <script>
     let isJam = false;
     let audioCtx = null;
+    let beepTimer = null;
+    let melodyTimer = null;
+    let highFreqOsc = null;
+    let highFreqGain = null;
+    let currentVol = 0;
 
-    function playBeep(freq = 880, duration = 0.2, times = 2) {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const twinkleNotes = [
+      261.63, 261.63, 392.00, 392.00, 440.00, 440.00, 392.00,
+      349.23, 349.23, 329.63, 329.63, 293.66, 293.66, 261.63
+    ];
+
+    function ensureAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function stopAllAlarms() {
+      if (beepTimer) { clearInterval(beepTimer); beepTimer = null; }
+      if (melodyTimer) { clearInterval(melodyTimer); melodyTimer = null; }
+      if (highFreqOsc) {
+        try { highFreqOsc.stop(); } catch (e) {}
+        highFreqOsc.disconnect();
+        highFreqOsc = null;
       }
-      for (let i = 0; i < times; i++) {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = freq;
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        const start = audioCtx.currentTime + i * (duration + 0.12);
-        osc.start(start);
-        osc.stop(start + duration);
-      }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      currentVol = 0;
+      document.getElementById('volVal').textContent = '0%';
+    }
+
+    function playTone(freq, duration, volume = 0.25, type = 'sine') {
+      ensureAudioCtx();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.value = volume;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
     }
 
     function speakText(text) {
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'en-MY';
+        utter.lang = 'ms-MY';
         utter.rate = 1.0;
         window.speechSynthesis.speak(utter);
       }
@@ -518,6 +705,7 @@
       const jamToggle = document.getElementById('jamToggle');
 
       if (isJam) {
+        stopAllAlarms();
         speedVal.textContent = '8 km/j';
         filterStatus.textContent = 'Amaran Di-mute';
         filterStatus.style.color = '#ffab00';
@@ -539,58 +727,121 @@
     }
 
     function triggerPhase(phase) {
+      stopAllAlarms();
       const banner = document.getElementById('statusBanner');
       const heading = document.getElementById('statusHeading');
       const text = document.getElementById('statusText');
       const focusVal = document.getElementById('focusVal');
+      const volVal = document.getElementById('volVal');
 
       if (isJam) {
         banner.className = 'status-banner';
         heading.textContent = 'Mod Jem Aktif (< 15 km/j) — Amaran Ditapis';
-        text.textContent = 'Kereta bergerak perlahan/berhenti. Amaran Fasa ' + phase + ' disenyapkan untuk elak false alarm.';
+        text.textContent = 'Kereta bergerak perlahan. Amaran Fasa ' + phase + ' disenyapkan untuk elak false alarm.';
         return;
       }
 
       if (phase === 1) {
         banner.className = 'status-banner phase1';
-        heading.textContent = 'FASA 1: Amaran Awal (Beep Offline)';
-        text.textContent = 'Mata dikesan kuyu / menguap ringan. Sistem beri bunyi beep pendek untuk tarik perhatian.';
+        heading.textContent = 'FASA 1: Beep Berulang (Repetitive)';
+        text.textContent = 'Bunyi beep berulang sehingga mata dibuka atau naik ke Fasa 2.';
         focusVal.textContent = 'KUYU';
         focusVal.style.color = '#ffab00';
-        playBeep(880, 0.18, 2);
+        volVal.textContent = '40%';
+        playTone(880, 0.15, 0.25, 'sine');
+        beepTimer = setInterval(() => playTone(880, 0.15, 0.25, 'sine'), 650);
       } else if (phase === 2) {
         banner.className = 'status-banner phase2';
-        heading.textContent = 'FASA 2: Amaran Suara Offline';
-        text.textContent = '"Amaran! Anda kelihatan mengantuk. Sila fokus pada pemanduan."';
+        heading.textContent = 'FASA 2: Nursery Rhyme (Volume 0% → 100%)';
+        text.textContent = 'Melodi Twinkle Twinkle Little Star dengan volume semakin kuat sehingga pemandu bangun!';
         focusVal.textContent = 'AMARAN';
         focusVal.style.color = '#ff7b00';
-        playBeep(1040, 0.15, 3);
-        speakText('Warning! You appear drowsy. Please keep your eyes on the road.');
+        let i = 0;
+        currentVol = 0.05;
+        melodyTimer = setInterval(() => {
+          playTone(twinkleNotes[i % twinkleNotes.length], 0.35, Math.min(currentVol, 0.9), 'triangle');
+          volVal.textContent = Math.round(Math.min(currentVol, 1) * 100) + '%';
+          currentVol = Math.min(currentVol + 0.07, 1.0);
+          i++;
+        }, 420);
       } else if (phase === 3) {
         banner.className = 'status-banner phase3';
-        heading.textContent = 'FASA 3: MIYIO AI Co-Pilot (Manglish Interaktif)';
-        text.textContent = '"Weh gajah terbang! Jom la singgah kopi sekejap. You look tired ah."';
+        heading.textContent = 'FASA 3: TTS + Frekuensi Tinggi (Critical)';
+        text.textContent = 'Bunyi frekuensi tinggi (nyaring) + amaran suara sehingga mata dibuka!';
         focusVal.textContent = 'BAHAYA';
         focusVal.style.color = '#ff3d57';
-        playBeep(1200, 0.12, 4);
-        speakText('Hey bro, you look super sleepy lah! Want to stop for coffee at the nearest R and R ke?');
+        volVal.textContent = '100%';
+        ensureAudioCtx();
+        highFreqOsc = audioCtx.createOscillator();
+        highFreqGain = audioCtx.createGain();
+        highFreqOsc.type = 'sine';
+        highFreqOsc.frequency.value = 3800;
+        highFreqGain.gain.value = 0.18;
+        highFreqOsc.connect(highFreqGain);
+        highFreqGain.connect(audioCtx.destination);
+        highFreqOsc.start();
+        speakText('Amaran kecemasan! Sila buka mata dan bangun sekarang juga!');
       }
     }
 
-    function resetStatus() {
-      const banner = document.getElementById('statusBanner');
-      const heading = document.getElementById('statusHeading');
-      const text = document.getElementById('statusText');
+    function wakeUpSuccess() {
+      stopAllAlarms();
+      document.getElementById('statusBanner').className = 'status-banner awake';
+      document.getElementById('statusHeading').textContent = 'Status: Pemandu Berjaya Bangun ✅';
+      document.getElementById('statusText').textContent = '"Tahniah kerana berjaya untuk tidak membuat percubaan..."';
       const focusVal = document.getElementById('focusVal');
-
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-      banner.className = 'status-banner';
-      heading.textContent = 'Status: Pemanduan Normal';
-      text.textContent = 'Tekan mana-mana butang fasa di bawah untuk uji tindak balas amaran MIYIO.';
       focusVal.textContent = 'SEGAR';
       focusVal.style.color = '#00e676';
+      speakText('Tahniah kerana berjaya untuk tidak membuat percubaan');
+    }
+
+    // 1. Check Kereta mock scanner
+    function scanCar() {
+      const scanStatus = document.getElementById('scanStatus');
+      scanStatus.textContent = 'Mengimbas...';
+      scanStatus.style.color = '#ffab00';
+      setTimeout(() => {
+        document.getElementById('carTemp').textContent = (87 + Math.floor(Math.random() * 5)) + '°C';
+        document.getElementById('carBatt').textContent = (12.4 + Math.random() * 0.4).toFixed(1) + 'V';
+        scanStatus.textContent = 'Semua OK (Baru Diimbas)';
+        scanStatus.style.color = '#00e676';
+      }, 800);
+    }
+
+    // 4. SLAP_AI Chat Popup
+    function toggleChat() {
+      document.getElementById('chatPopup').classList.toggle('open');
+    }
+
+    function sendChat() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const box = document.getElementById('chatMessages');
+      const userMsg = document.createElement('div');
+      userMsg.className = 'msg user';
+      userMsg.textContent = text;
+      box.appendChild(userMsg);
+      input.value = '';
+      box.scrollTop = box.scrollHeight;
+
+      setTimeout(() => {
+        const aiMsg = document.createElement('div');
+        aiMsg.className = 'msg ai';
+        const lower = text.toLowerCase();
+        if (lower.includes('mengantuk') || lower.includes('ngantuk') || lower.includes('tidur')) {
+          aiMsg.textContent = 'Weh gajah terbang! Kalau dah mengantuk sangat, jom singgah kopi kat R&R terdekat dulu. Keselamatan nombor satu!';
+        } else if (lower.includes('kereta') || lower.includes('enjin') || lower.includes('tayar')) {
+          aiMsg.textContent = 'Enjin & bateri kereta nampak normal (12.6V, 89°C). Cuma tekanan tayar agak rendah sikit (31 PSI)—boleh pam kat stesen minyak nanti.';
+        } else if (lower.includes('reward') || lower.includes('point') || lower.includes('mata')) {
+          aiMsg.textContent = 'Mantap! Kau ada 420 pts sekarang (Tier Gold). Lagi 80 pts je nak naik Platinum & tebus baucar kopi!';
+        } else {
+          aiMsg.textContent = 'Faham! (Mod simulasi SLAP_AI) — Kekal fokus di jalan raya ye. Ada apa-apa lagi aku boleh tolong?';
+        }
+        box.appendChild(aiMsg);
+        box.scrollTop = box.scrollHeight;
+      }, 500);
     }
   </script>
 </body>
