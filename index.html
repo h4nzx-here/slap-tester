@@ -621,6 +621,39 @@
       .phase-buttons { grid-template-columns: 1fr; }
       .chat-popup { inset: 0; width: 100vw; height: 100dvh; border-radius: 0; border: none; }
     }
+
+    .btn-help {
+      background: rgba(0, 212, 255, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 212, 255, 0.45);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .btn-help:hover { background: rgba(0, 212, 255, 0.28); }
+
+    .lang-select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .lang-select:focus { border-color: var(--cyan); }
+  
   </style>
 </head>
 <body class="no-scroll">
@@ -739,10 +772,16 @@
 
   <!-- Row 1: Phase Testing + Live GPS Map -->
   <section class="dashboard">
-    <div class="panel">
-      <div class="panel-header">
+    <div class="panel-header">
         <div>🚨 Phase Testing &amp; Simulasi Amaran S.L.A.P</div>
-        <span>OBD-II + MediaPipe Mockup</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <select id="ttsLang" class="lang-select" title="Pilih bahasa suara AI (TTS)">
+            <option value="ms-MY">🇲🇾 BM</option>
+            <option value="id-ID">🇮🇩 ID</option>
+            <option value="en-US">🇬🇧 EN</option>
+          </select>
+          <button class="btn-help" onclick="openModal('phaseHelpModal')" title="Info fasa &amp; suara TTS">?</button>
+        </div>
       </div>
 
       <div class="metrics-row">
@@ -784,6 +823,27 @@
         <button class="btn-outline" id="jamToggle" onclick="toggleJam()">Aktifkan Mod Jem (&lt; 15 km/j)</button>
       </div>
     </div>
+
+    <!-- Phase Testing Help Modal (butang ?) -->
+  <div class="modal-overlay" id="phaseHelpModal" onclick="if(event.target===this) closeModal('phaseHelpModal')">
+    <div class="modal-box about">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2>❓ Info Phase Testing &amp; Suara TTS</h2>
+        <button class="chat-close" onclick="closeModal('phaseHelpModal')">✕</button>
+      </div>
+      <ul>
+        <li><strong>Fasa 1 (Beep):</strong> Amaran awal berulang bila mata mula kuyu.</li>
+        <li><strong>Fasa 2 (Nursery Rhyme):</strong> Melodi <em>Twinkle Twinkle</em> dengan volume naik 0% → 100%.</li>
+        <li><strong>Fasa 3 (TTS + High Freq):</strong> Amaran kecemasan suara AI + bunyi frekuensi tinggi.</li>
+        <li><strong>Mod Jem (&lt;15 km/j):</strong> Menapis semua amaran supaya tak berlaku <em>false alarm</em> waktu sesak.</li>
+      </ul>
+      <p style="font-size:0.84rem; color:#e9f0fa; background:rgba(255,171,0,0.08); border:1px solid rgba(255,171,0,0.35); border-radius:10px; padding:10px 12px;">
+        <strong>Kenapa kadang-kadang suara BI baca teks BM?</strong><br />
+        Kebanyakan browser/PC tiada suara Bahasa Melayu (<code>ms-MY</code>) terbina dalam secara <em>default</em>. Bila tak jumpa, sistem akan cuba cari suara <strong>Indonesia (<code>id-ID</code>)</strong> dulu supaya sebutan tetap natural. Jika kedua-duanya tiada pada peranti anda, barulah ia <em>fallback</em> ke suara <em>default</em> sistem (biasanya English).
+      </p>
+      <button class="btn-cyan" onclick="closeModal('phaseHelpModal')">Faham!</button>
+    </div>
+  </div>
 
     <!-- Live GPS Map (Menggantikan kotak Navigasi & R&R Terdekat) -->
     <div class="panel">
@@ -987,16 +1047,45 @@
       osc.stop(audioCtx.currentTime + duration);
     }
 
+function getTtsLang() {
+      const el = document.getElementById('ttsLang');
+      return el ? el.value : 'ms-MY';
+    }
+
     function speakText(text) {
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'ms-MY';
+        const voices = window.speechSynthesis.getVoices();
+        const targetLang = getTtsLang();
+
+        if (targetLang === 'ms-MY') {
+          const bmVoice = voices.find(v => v.lang.toLowerCase().startsWith('ms'));
+          const idVoice = voices.find(v => v.lang.toLowerCase().startsWith('id'));
+          if (bmVoice) {
+            utter.voice = bmVoice;
+            utter.lang = bmVoice.lang;
+          } else if (idVoice) {
+            utter.voice = idVoice;
+            utter.lang = idVoice.lang;
+          } else {
+            utter.lang = 'ms-MY';
+          }
+        } else if (targetLang === 'id-ID') {
+          const idVoice = voices.find(v => v.lang.toLowerCase().startsWith('id'));
+          if (idVoice) utter.voice = idVoice;
+          utter.lang = idVoice ? idVoice.lang : 'id-ID';
+        } else {
+          const enVoice = voices.find(v => v.lang.toLowerCase().startsWith('en'));
+          if (enVoice) utter.voice = enVoice;
+          utter.lang = enVoice ? enVoice.lang : 'en-US';
+        }
+
         utter.rate = 1.0;
         window.speechSynthesis.speak(utter);
       }
     }
-
+    
     function toggleJam() {
       isJam = !isJam;
       const speedVal = document.getElementById('speedVal');
