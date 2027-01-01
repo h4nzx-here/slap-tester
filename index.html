@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>S.L.A.P — Complete AI Co-Pilot Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f1624' stroke='%2300d4ff' stroke-width='4'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Segoe UI,Arial,sans-serif' font-size='38' font-weight='900' fill='%2300d4ff'%3ES%3C/text%3E%3C/svg%3E" />
 
   <!-- Leaflet.js untuk Live GPS Map (Percuma, Tanpa API Key) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -64,6 +65,7 @@
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand h1 { font-size: 1.45rem; letter-spacing: 2px; }
     .brand h1 span { color: var(--cyan); }
+
     .brand h1.slap-logo {
       cursor: pointer;
       transition: text-shadow 0.25s ease, transform 0.15s ease;
@@ -73,7 +75,7 @@
       text-shadow: 0 0 12px rgba(0, 212, 255, 0.9), 0 0 24px rgba(0, 212, 255, 0.6);
       transform: scale(1.04);
     }
-    
+
     .badge {
       background: rgba(0, 212, 255, 0.12);
       color: var(--cyan);
@@ -151,6 +153,8 @@
       font-size: 0.95rem;
       font-weight: 600;
       color: #fff;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .panel-header span {
@@ -158,6 +162,38 @@
       color: var(--muted);
       font-weight: 500;
     }
+
+    .btn-help {
+      background: rgba(0, 212, 255, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 212, 255, 0.45);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .btn-help:hover { background: rgba(0, 212, 255, 0.28); }
+
+    .lang-select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .lang-select:focus { border-color: var(--cyan); }
 
     /* Telemetry Row */
     .metrics-row {
@@ -405,7 +441,7 @@
 
     footer { text-align: center; color: var(--muted); font-size: 0.76rem; }
 
-    /* Center Modals (Disclaimer, About Us & Tebus Hadiah) */
+    /* Center Modals */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -621,39 +657,6 @@
       .phase-buttons { grid-template-columns: 1fr; }
       .chat-popup { inset: 0; width: 100vw; height: 100dvh; border-radius: 0; border: none; }
     }
-
-    .btn-help {
-      background: rgba(0, 212, 255, 0.14);
-      color: var(--cyan);
-      border: 1px solid rgba(0, 212, 255, 0.45);
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      font-size: 0.85rem;
-      font-weight: 800;
-      padding: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .btn-help:hover { background: rgba(0, 212, 255, 0.28); }
-
-    .lang-select {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 4px 8px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      outline: none;
-      cursor: pointer;
-    }
-
-    .lang-select:focus { border-color: var(--cyan); }
-  
   </style>
 </head>
 <body class="no-scroll">
@@ -758,6 +761,27 @@
     </div>
   </div>
 
+  <!-- 5. Phase Testing Help Modal (butang ?) -->
+  <div class="modal-overlay" id="phaseHelpModal" onclick="if(event.target===this) closeModal('phaseHelpModal')">
+    <div class="modal-box about">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2>❓ Info Phase Testing &amp; Suara TTS</h2>
+        <button class="chat-close" onclick="closeModal('phaseHelpModal')">✕</button>
+      </div>
+      <ul>
+        <li><strong>Fasa 1 (Beep):</strong> Amaran awal berulang bila mata mula kuyu.</li>
+        <li><strong>Fasa 2 (Nursery Rhyme):</strong> Melodi <em>Twinkle Twinkle</em> dengan volume naik 0% → 100%.</li>
+        <li><strong>Fasa 3 (TTS + High Freq):</strong> Amaran kecemasan suara AI + bunyi frekuensi tinggi.</li>
+        <li><strong>Mod Jem (&lt;15 km/j):</strong> Menapis semua amaran supaya tak berlaku <em>false alarm</em> waktu sesak.</li>
+      </ul>
+      <p style="font-size:0.84rem; color:#e9f0fa; background:rgba(255,171,0,0.08); border:1px solid rgba(255,171,0,0.35); border-radius:10px; padding:10px 12px;">
+        <strong>Kenapa kadang-kadang suara BI baca teks BM?</strong><br />
+        Kebanyakan browser/PC tiada suara Bahasa Melayu (<code>ms-MY</code>) terbina dalam secara <em>default</em>. Bila tak jumpa, sistem akan cuba cari suara <strong>Indonesia (<code>id-ID</code>)</strong> dulu supaya sebutan tetap natural. Jika kedua-duanya tiada pada peranti anda, barulah ia <em>fallback</em> ke suara <em>default</em> sistem (biasanya English).
+      </p>
+      <button class="btn-cyan" onclick="closeModal('phaseHelpModal')">Faham!</button>
+    </div>
+  </div>
+
   <!-- Top Bar -->
   <header class="topbar">
     <div class="brand">
@@ -772,7 +796,8 @@
 
   <!-- Row 1: Phase Testing + Live GPS Map -->
   <section class="dashboard">
-    <div class="panel-header">
+    <div class="panel">
+      <div class="panel-header">
         <div>🚨 Phase Testing &amp; Simulasi Amaran S.L.A.P</div>
         <div style="display:flex; align-items:center; gap:8px;">
           <select id="ttsLang" class="lang-select" title="Pilih bahasa suara AI (TTS)">
@@ -824,28 +849,7 @@
       </div>
     </div>
 
-    <!-- Phase Testing Help Modal (butang ?) -->
-  <div class="modal-overlay" id="phaseHelpModal" onclick="if(event.target===this) closeModal('phaseHelpModal')">
-    <div class="modal-box about">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2>❓ Info Phase Testing &amp; Suara TTS</h2>
-        <button class="chat-close" onclick="closeModal('phaseHelpModal')">✕</button>
-      </div>
-      <ul>
-        <li><strong>Fasa 1 (Beep):</strong> Amaran awal berulang bila mata mula kuyu.</li>
-        <li><strong>Fasa 2 (Nursery Rhyme):</strong> Melodi <em>Twinkle Twinkle</em> dengan volume naik 0% → 100%.</li>
-        <li><strong>Fasa 3 (TTS + High Freq):</strong> Amaran kecemasan suara AI + bunyi frekuensi tinggi.</li>
-        <li><strong>Mod Jem (&lt;15 km/j):</strong> Menapis semua amaran supaya tak berlaku <em>false alarm</em> waktu sesak.</li>
-      </ul>
-      <p style="font-size:0.84rem; color:#e9f0fa; background:rgba(255,171,0,0.08); border:1px solid rgba(255,171,0,0.35); border-radius:10px; padding:10px 12px;">
-        <strong>Kenapa kadang-kadang suara BI baca teks BM?</strong><br />
-        Kebanyakan browser/PC tiada suara Bahasa Melayu (<code>ms-MY</code>) terbina dalam secara <em>default</em>. Bila tak jumpa, sistem akan cuba cari suara <strong>Indonesia (<code>id-ID</code>)</strong> dulu supaya sebutan tetap natural. Jika kedua-duanya tiada pada peranti anda, barulah ia <em>fallback</em> ke suara <em>default</em> sistem (biasanya English).
-      </p>
-      <button class="btn-cyan" onclick="closeModal('phaseHelpModal')">Faham!</button>
-    </div>
-  </div>
-
-    <!-- Live GPS Map (Menggantikan kotak Navigasi & R&R Terdekat) -->
+    <!-- Live GPS Map -->
     <div class="panel">
       <div class="panel-header" style="margin-bottom: 10px;">
         <div>🗺️ Navigasi &amp; Live GPS Map</div>
@@ -1001,7 +1005,6 @@
       if (!anyOpen) {
         document.body.classList.remove('no-scroll');
       }
-      // Kemas kini saiz peta bila modal ditutup supaya peta render penuh
       if (slapMap) {
         setTimeout(() => slapMap.invalidateSize(), 200);
       }
@@ -1047,7 +1050,7 @@
       osc.stop(audioCtx.currentTime + duration);
     }
 
-function getTtsLang() {
+    function getTtsLang() {
       const el = document.getElementById('ttsLang');
       return el ? el.value : 'ms-MY';
     }
@@ -1085,7 +1088,7 @@ function getTtsLang() {
         window.speechSynthesis.speak(utter);
       }
     }
-    
+
     function toggleJam() {
       isJam = !isJam;
       const speedVal = document.getElementById('speedVal');
@@ -1175,7 +1178,15 @@ function getTtsLang() {
         highFreqOsc.connect(highFreqGain);
         highFreqGain.connect(audioCtx.destination);
         highFreqOsc.start();
-        speakText('Amaran kecemasan! Sila buka mata dan bangun sekarang juga!');
+
+        const lang = getTtsLang();
+        if (lang === 'id-ID') {
+          speakText('Peringatan darurat! Silakan buka mata dan bangun sekarang juga!');
+        } else if (lang === 'en-US') {
+          speakText('Emergency alert! Please open your eyes and wake up right now!');
+        } else {
+          speakText('Amaran kecemasan! Sila buka mata dan bangun sekarang juga!');
+        }
       }
     }
 
@@ -1187,7 +1198,15 @@ function getTtsLang() {
       const focusVal = document.getElementById('focusVal');
       focusVal.textContent = 'SEGAR';
       focusVal.style.color = '#00e676';
-      speakText('Tahniah kerana berjaya untuk tidak membuat percubaan');
+
+      const lang = getTtsLang();
+      if (lang === 'id-ID') {
+        speakText('Selamat karena berhasil untuk tidak mengantuk lagi');
+      } else if (lang === 'en-US') {
+        speakText('Congratulations on staying awake and driving safely');
+      } else {
+        speakText('Tahniah kerana berjaya untuk tidak membuat percubaan');
+      }
     }
 
     function scanCar() {
