@@ -64,7 +64,16 @@
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand h1 { font-size: 1.45rem; letter-spacing: 2px; }
     .brand h1 span { color: var(--cyan); }
+    .brand h1.slap-logo {
+      cursor: pointer;
+      transition: text-shadow 0.25s ease, transform 0.15s ease;
+    }
 
+    .brand h1.slap-logo:hover {
+      text-shadow: 0 0 12px rgba(0, 212, 255, 0.9), 0 0 24px rgba(0, 212, 255, 0.6);
+      transform: scale(1.04);
+    }
+    
     .badge {
       background: rgba(0, 212, 255, 0.12);
       color: var(--cyan);
@@ -699,10 +708,27 @@
     </div>
   </div>
 
+  <!-- 4. S.L.A.P Quick Info Modal (klik logo) -->
+  <div class="modal-overlay" id="slapInfoModal" onclick="if(event.target===this) closeModal('slapInfoModal')">
+    <div class="modal-box about">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2>🚗 Apa Itu S.L.A.P?</h2>
+        <button class="chat-close" onclick="closeModal('slapInfoModal')">✕</button>
+      </div>
+      <p style="color:#fff; font-weight:700; font-size:0.98rem;">
+        3 saat terlelap boleh meragut nyawa. S.L.A.P takkan biar itu berlaku.
+      </p>
+      <p>
+        <strong>S.L.A.P</strong> ialah <em>AI Co-Pilot</em> anti-microsleep yang mengesan mata kuyu &amp; menapis <em>false alarm</em> waktu jem (&lt; 15 km/j) — lengkap dengan amaran 3 fasa, suara AI, <em>Live GPS</em>, dan sistem ganjaran.
+      </p>
+      <button class="btn-cyan" onclick="closeModal('slapInfoModal')">Tutup</button>
+    </div>
+  </div>
+
   <!-- Top Bar -->
   <header class="topbar">
     <div class="brand">
-      <h1>S.L.A.<span>P</span></h1>
+      <h1 class="slap-logo" onclick="openModal('slapInfoModal')" title="Klik untuk tahu Apa Itu S.L.A.P?">S.L.A.<span>P</span></h1>
       <span class="badge">AI Co-Pilot Dashboard • by SLAPPERS</span>
     </div>
     <div class="top-status">
